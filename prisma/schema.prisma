@@ -1,0 +1,234 @@
+
+
+datasource db {
+  provider = "sqlite"
+}
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// NextAuth Models
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  
+  // Custom fields
+  role          String    @default("USER") // USER, ADMIN
+  
+  // Relations
+  verificationCases VerificationCase[] // As requester
+  reviews           ReviewAssignment[] // As reviewer
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// --- Proofnest Core ---
+
+model Subject {
+  id         String   @id @default(cuid())
+  type       String   // person | account | object | process
+  label      String
+  attributes String?  // JSON
+  createdAt  DateTime @default(now())
+  
+  externalRefs ExternalReference[]
+  claims       Claim[]
+}
+
+model ExternalReference {
+  id             String   @id @default(cuid())
+  subjectId      String?
+  resourceId     String?
+  provider       String
+  externalId     String
+  url            String
+  verifiedByUser Boolean  @default(false)
+
+  subject  Subject?  @relation(fields: [subjectId], references: [id])
+  resource Resource? @relation(fields: [resourceId], references: [id])
+}
+
+model Resource {
+  id         String   @id @default(cuid())
+  type       String   // account | listing | item | post | page | order
+  provider   String
+  externalId String
+  url        String
+  attributes String?  // JSON
+  createdAt  DateTime @default(now())
+
+  externalRefs ExternalReference[]
+  snapshots    ResourceSnapshot[]
+  claims       Claim[]
+}
+
+model ResourceSnapshot {
+  id           String   @id @default(cuid())
+  resourceId   String
+  capturedAt   DateTime @default(now())
+  snapshotType String   // user_submitted | platform_fetched
+  contentHash  String?
+  snapshotData String?  // JSON
+  mediaHashes  String?  // JSON array
+
+  resource      Resource       @relation(fields: [resourceId], references: [id])
+  evidencePacks EvidencePack[]
+}
+
+model ClaimType {
+  id                  String  @id @default(cuid())
+  code                String  @unique
+  description         String
+  scope               String  // account | resource
+  defaultValidityDays Int     @default(30)
+  
+  claims Claim[]
+}
+
+model Claim {
+  id          String  @id @default(cuid())
+  claimTypeId String
+  subjectId   String
+  resourceId  String?
+  statement   String
+  params      String? // JSON
+  createdAt   DateTime @default(now())
+
+  claimType ClaimType @relation(fields: [claimTypeId], references: [id])
+  subject   Subject   @relation(fields: [subjectId], references: [id])
+  resource  Resource? @relation(fields: [resourceId], references: [id])
+  
+  evidencePacks     EvidencePack[]
+  verificationCases VerificationCase[]
+}
+
+model EvidencePack {
+  id                 String  @id @default(cuid())
+  claimId            String
+  resourceSnapshotId String?
+  manifestJson       String?
+  packHash           String?
+  storagePolicy      String  @default("private") // private | public
+  
+  claim            Claim             @relation(fields: [claimId], references: [id])
+  resourceSnapshot ResourceSnapshot? @relation(fields: [resourceSnapshotId], references: [id])
+  items            EvidenceItem[]
+  verificationCases VerificationCase[]
+}
+
+model EvidenceItem {
+  id             String  @id @default(cuid())
+  evidencePackId String
+  type           String  // image | video | audio | document | archive | text
+  storageUrl     String? // Private URL or Path
+  previewUrl     String? // Public URL
+  sha256         String?
+  sizeBytes      Int?
+  metadataJson   String?
+
+  evidencePack EvidencePack @relation(fields: [evidencePackId], references: [id])
+}
+
+model VerificationCase {
+  id              String   @id @default(cuid())
+  publicId        String   @unique @default(uuid()) // Should be shorter in real app
+  claimId         String
+  evidencePackId  String
+  requesterId     String?  // Link to User
+  
+  status          String   @default("draft") // draft | awaiting_payment | queued | in_review | decided | expired | cancelled
+  requiredReviews Int      @default(1)
+  pricingTierId   String?
+  validFrom       DateTime?
+  validUntil      DateTime?
+  decisionSummary String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  claim        Claim        @relation(fields: [claimId], references: [id])
+  evidencePack EvidencePack @relation(fields: [evidencePackId], references: [id])
+  requester    User?        @relation(fields: [requesterId], references: [id])
+  
+  reviews       ReviewAssignment[]
+  caseDecisions CaseDecision[]
+}
+
+model ReviewAssignment {
+  id            String    @id @default(cuid())
+  caseId        String
+  reviewerId    String
+  status        String    // assigned | submitted | expired
+  deadlineAt    DateTime?
+  isCalibration Boolean   @default(false)
+
+  case     VerificationCase @relation(fields: [caseId], references: [id])
+  reviewer User             @relation(fields: [reviewerId], references: [id])
+  
+  submissions ReviewSubmission[]
+}
+
+model ReviewSubmission {
+  id               String   @id @default(cuid())
+  assignmentId     String
+  checklistVersion String?
+  answersJson      String?
+  verdict          String   // pass | fail | uncertain
+  confidence       String   // high | medium | low
+  notes            String?
+  submittedAt      DateTime @default(now())
+
+  assignment ReviewAssignment @relation(fields: [assignmentId], references: [id])
+}
+
+model CaseDecision {
+  id              String   @id @default(cuid())
+  caseId          String
+  finalVerdict    String
+  finalConfidence String?
+  decidedAt       DateTime @default(now())
+  rulesVersion    String?
+  explanationJson String?
+
+  case VerificationCase @relation(fields: [caseId], references: [id])
+}
