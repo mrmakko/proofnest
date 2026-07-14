@@ -1,0 +1,26 @@
+{
+  "name": "proofnest",
+  "description": "Proofnest verification platform",
+  "env": {
+    "AUTH_SECRET": {
+      "description": "Random secret used to sign authentication tokens",
+      "generator": "secret"
+    },
+    "AUTH_URL": {
+      "description": "Canonical public URL, for example https://proofnest.org",
+      "required": true
+    }
+  },
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "proofnest web",
+        "path": "/api/health",
+        "attempts": 6,
+        "timeout": 5,
+        "wait": 10
+      }
+    ]
+  }
+}
