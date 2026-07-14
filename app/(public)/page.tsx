@@ -23,9 +23,11 @@ export default function LandingPage() {
             </nav>
           </div>
           <div className="flex flex-1 items-center justify-end space-x-2">
-            <Link href="/auth/login" className="opacity-50 cursor-not-allowed" title="🚧 Not implemented yet (Auth)">
-              <Button variant="ghost" size="sm" disabled>Log in</Button>
+
+            <Link href="/auth/login">
+              <Button variant="ghost" size="sm">Log in</Button>
             </Link>
+
             <Link href="/new">
               <Button size="sm">Start Verification</Button>
             </Link>

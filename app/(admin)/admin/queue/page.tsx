@@ -1,10 +1,27 @@
 
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import Link from "next/link"
 
-export default function QueuePage() {
+import { Table, TableBody, TableHead, TableHeader, TableRow, TableCell } from "@/components/ui/table"
+
+import { prisma } from "@/lib/prisma"
+import { AdminCaseRow } from "./case-row"
+
+export const dynamic = "force-dynamic" // Ensure real-time data
+
+export default async function QueuePage() {
+    // Fetch all cases for admin
+    const cases = await prisma.verificationCase.findMany({
+        include: {
+            claim: {
+                include: {
+                    subject: true
+                }
+            }
+        },
+        orderBy: {
+            createdAt: 'desc'
+        }
+    })
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -24,33 +41,21 @@ export default function QueuePage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        <TableRow>
-                            <TableCell className="font-medium">#C-1024</TableCell>
-                            <TableCell>Rolex Submariner (Listing)</TableCell>
-                            <TableCell>Authenticity Match</TableCell>
-                            <TableCell><Badge>In Review</Badge></TableCell>
-                            <TableCell>23h remaining</TableCell>
-                            <TableCell className="text-right">
-                                <Link href="/admin/cases/c-1024" className="opacity-50 cursor-not-allowed" title="🚧 Not implemented yet">
-                                    <Button size="sm" disabled>Review</Button>
-                                </Link>
-                            </TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell className="font-medium">#C-1025</TableCell>
-                            <TableCell>@instagram_user</TableCell>
-                            <TableCell>Ownership</TableCell>
-                            <TableCell><Badge variant="secondary">Queued</Badge></TableCell>
-                            <TableCell>48h remaining</TableCell>
-                            <TableCell className="text-right">
-                                <Link href="/admin/cases/c-1025" className="opacity-50 cursor-not-allowed" title="🚧 Not implemented yet">
-                                    <Button size="sm" disabled>Open</Button>
-                                </Link>
-                            </TableCell>
-                        </TableRow>
+                        {cases.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                                    No cases in queue.
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            cases.map((c) => (
+                                <AdminCaseRow key={c.id} caseData={c} />
+                            ))
+                        )}
                     </TableBody>
                 </Table>
             </div>
         </div>
     )
 }
+

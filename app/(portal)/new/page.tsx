@@ -19,24 +19,40 @@ const formSchema = z.object({
     subjectType: z.enum(["person", "account", "object", "process"]),
     subjectLabel: z.string().min(2, "Label must be at least 2 characters"),
     scope: z.enum(["account", "resource"]),
-    resourceUrl: z.string().optional(),
-    claimType: z.string().min(1, "Please select a claim type"),
+    resourceUrl: z.string().url("Enter a valid resource URL").optional().or(z.literal("")),
+    claimType: z.enum(["ownership", "authenticity", "process"], {
+        message: "Please select a claim type",
+    }),
     claimStatement: z.string().min(10, "Statement must be descriptive"),
-    evidenceUrl: z.string().optional(), // Using URL for evidence MVP as discussed
+    evidenceUrl: z.string().url("Enter a valid evidence URL").optional().or(z.literal("")),
+}).superRefine((data, context) => {
+    if (data.scope === "resource" && !data.resourceUrl) {
+        context.addIssue({
+            code: "custom",
+            path: ["resourceUrl"],
+            message: "Resource URL is required for resource verification",
+        })
+    }
 })
 
 type FormData = z.infer<typeof formSchema>
 
+import { createVerificationRequest } from "@/app/actions"
+import { useRouter } from "next/navigation"
+
 export default function NewVerificationPage() {
     const [step, setStep] = useState(1)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isPaying] = useState(false)
+    const router = useRouter()
 
+    // ... form setup
     const form = useForm<FormData>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             subjectType: "account",
             subjectLabel: "",
             scope: "account",
-            claimType: "",
             claimStatement: "",
         },
         mode: "onChange",
@@ -60,10 +76,19 @@ export default function NewVerificationPage() {
 
     const prevStep = () => setStep((s) => Math.max(s - 1, 1))
 
-    const onSubmit = (data: FormData) => {
-        console.log("Submitting:", data)
-        // Here we would call Server Action to create case
-        alert("Case Created (Simulated)! Redirecting to payment...")
+    const onSubmit = async (data: FormData) => {
+        setIsSubmitting(true)
+        try {
+            await createVerificationRequest(data)
+            // Redirect to case status page (we need to implement this page next)
+            router.push(`/dashboard`) // Temporary redirect to dashboard until case view exists
+            // In real flow: router.push(`/cases/${result.caseId}`)
+        } catch (error) {
+            console.error("Submission failed", error)
+            alert("Something went wrong. Check console.")
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
@@ -108,7 +133,7 @@ export default function NewVerificationPage() {
                                 <div className="grid gap-2">
                                     <Label>Subject Type</Label>
                                     <Select
-                                        onValueChange={(val) => form.setValue("subjectType", val as any)}
+                                        onValueChange={(val) => form.setValue("subjectType", val as FormData["subjectType"])}
                                         defaultValue={form.getValues("subjectType")}
                                     >
                                         <SelectTrigger>
@@ -134,7 +159,7 @@ export default function NewVerificationPage() {
                         {step === 2 && (
                             <div className="space-y-6">
                                 <RadioGroup
-                                    onValueChange={(val) => form.setValue("scope", val as any)}
+                                    onValueChange={(val) => form.setValue("scope", val as FormData["scope"])}
                                     defaultValue={form.getValues("scope")}
                                     className="grid grid-cols-2 gap-4"
                                 >
@@ -177,7 +202,7 @@ export default function NewVerificationPage() {
                                     <Label>Claim Type</Label>
                                     <Select
                                         onValueChange={(val) => {
-                                            form.setValue("claimType", val);
+                                            form.setValue("claimType", val as FormData["claimType"]);
                                             if (val === "authenticity") form.setValue("claimStatement", "This item matches the provided description and evidence.");
                                             if (val === "ownership") form.setValue("claimStatement", "I confirm ownership and control of this account.");
                                         }}
@@ -244,14 +269,38 @@ export default function NewVerificationPage() {
                     </form>
                 </CardContent>
                 <CardFooter className="flex justify-between">
-                    <Button variant="outline" onClick={prevStep} disabled={step === 1}>Back</Button>
+
+                    <Button variant="outline" onClick={prevStep} disabled={step === 1 || isSubmitting}>Back</Button>
                     {step < 5 ? (
                         <Button onClick={nextStep}>Continue <ChevronRight className="ml-2 h-4 w-4" /></Button>
                     ) : (
-                        <Button onClick={form.handleSubmit(onSubmit)}>Pay & Submit</Button>
+                        <Button onClick={form.handleSubmit(onSubmit)} disabled={isSubmitting}>
+                            {isSubmitting ? "Processing..." : "Pay & Submit"}
+                        </Button>
                     )}
+
                 </CardFooter>
+
             </Card>
+
+            {/* Payment Overlay */}
+            {isPaying && (
+                <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
+                    <Card className="w-[350px]">
+                        <CardHeader className="text-center">
+                            <CardTitle>Processing Payment</CardTitle>
+                            <CardDescription>Escrow Smart Contract Interaction</CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex flex-col items-center justify-center py-6 space-y-4">
+                            <div className="relative h-16 w-16">
+                                <div className="absolute inset-0 rounded-full border-4 border-muted"></div>
+                                <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+                            </div>
+                            <p className="text-sm text-muted-foreground animate-pulse">Waiting for network confirmation...</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
         </div>
     )
 }
