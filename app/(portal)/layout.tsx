@@ -12,6 +12,11 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+    robots: { index: false, follow: false },
+}
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
     const session = await auth()

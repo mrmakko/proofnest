@@ -5,9 +5,36 @@ import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://proofnest.org/#organization",
+      name: "Proofnest",
+      url: "https://proofnest.org/",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://proofnest.org/#website",
+      url: "https://proofnest.org/",
+      name: "Proofnest",
+      description: "Independent, evidence-based verification for specific claims.",
+      publisher: { "@id": "https://proofnest.org/#organization" },
+      inLanguage: "en",
+    },
+  ],
+}
+
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-14 items-center">

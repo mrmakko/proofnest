@@ -1,0 +1,20 @@
+# Proofnest
+
+> Proofnest is an independent service for evidence-based verification of specific claims about accounts, online resources, ownership, and processes.
+
+## Public website
+
+- [Proofnest](https://proofnest.org/): Product overview, audiences, and verification workflow.
+
+## Current capabilities
+
+- Users can submit a defined claim with supporting URLs, screenshots, or files.
+- Proofnest can review evidence associated with accounts, online resources, ownership, and processes.
+- Verification records are scoped to a specific claim and its submitted evidence.
+
+## Limitations and roadmap
+
+- Proofnest is currently in beta.
+- Marketplace names on the website are illustrative examples; Proofnest is independent and is not affiliated with those platforms.
+- Manufacturing, insurance, and supply-chain applications are future directions, not current integrations or guaranteed capabilities.
+- Pricing and broader public documentation are not currently published.
