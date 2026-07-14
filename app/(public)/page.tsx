@@ -1,6 +1,6 @@
 
 import Link from "next/link"
-import { ShieldCheck, FileText, CheckCircle, ArrowRight } from "lucide-react"
+import { ShieldCheck, FileText, CheckCircle, ArrowRight, Store, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -100,6 +100,93 @@ export default function LandingPage() {
                 <CardDescription>Validate that a physical or digital process was performed correctly.</CardDescription>
               </CardHeader>
             </Card>
+          </div>
+        </section>
+
+        {/* Audiences */}
+        <section className="container py-8 md:py-12 lg:py-24">
+          <div className="mx-auto max-w-[64rem]">
+            <div className="mx-auto flex max-w-[58rem] flex-col items-center space-y-4 text-center">
+              <Badge variant="outline" className="rounded-2xl px-4 py-1">
+                Built for specific, verifiable claims
+              </Badge>
+              <h2 className="font-heading text-3xl font-bold leading-[1.1] sm:text-3xl md:text-6xl">
+                Who is Proofnest for?
+              </h2>
+              <p className="max-w-[85%] leading-normal text-muted-foreground sm:text-lg sm:leading-7">
+                Proofnest helps people and businesses turn specific claims into evidence-backed, independently reviewed proof.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+              <Card className="h-full border-primary/20 bg-gradient-to-b from-primary/[0.06] to-background">
+                <CardHeader className="space-y-5">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Users className="h-6 w-6" />
+                  </div>
+                  <div className="space-y-2">
+                    <CardTitle className="text-2xl">For individuals and sellers</CardTitle>
+                    <CardDescription className="text-base leading-7">
+                      Create shareable proof for the exact account, listing, object, or process behind your claim.
+                    </CardDescription>
+                  </div>
+                  <ul className="space-y-4 text-sm leading-6 sm:text-base">
+                    <li>
+                      <span className="font-semibold">Marketplace sellers.</span>{" "}
+                      Show control of an Etsy, eBay, Amazon Marketplace, Vinted, or Depop account or listing.
+                    </li>
+                    <li>
+                      <span className="font-semibold">Creators and makers.</span>{" "}
+                      An Etsy maker can document how a handmade product was created.
+                    </li>
+                    <li>
+                      <span className="font-semibold">Owners and collectors.</span>{" "}
+                      An eBay seller can link ownership evidence to a collectible, while a Vinted or Depop seller can support a claim about a branded item.
+                    </li>
+                    <li>
+                      <span className="font-semibold">Anyone who needs shareable proof.</span>{" "}
+                      Tie reviewed evidence to one defined claim, resource snapshot, and validity period.
+                    </li>
+                  </ul>
+                </CardHeader>
+              </Card>
+
+              <Card className="h-full border-primary/20 bg-gradient-to-b from-primary/[0.06] to-background">
+                <CardHeader className="space-y-5">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Store className="h-6 w-6" />
+                  </div>
+                  <div className="space-y-2">
+                    <CardTitle className="text-2xl">For businesses and platforms</CardTitle>
+                    <CardDescription className="text-base leading-7">
+                      Add an independent evidence layer to marketplace, product, and operational workflows.
+                    </CardDescription>
+                  </div>
+                  <ul className="space-y-4 text-sm leading-6 sm:text-base">
+                    <li>
+                      <span className="font-semibold">Marketplaces and commerce platforms.</span>{" "}
+                      Complement account checks with evidence tied to individual sellers and listings.
+                    </li>
+                    <li>
+                      <span className="font-semibold">Brands and specialist marketplaces.</span>{" "}
+                      Review evidence for art, collectibles, luxury goods, and handmade products such as watches, handbags, or artwork.
+                    </li>
+                    <li>
+                      <span className="font-semibold">Listing verification.</span>{" "}
+                      An Amazon Marketplace seller can show that a product and submitted documents correspond to a particular listing.
+                    </li>
+                    <li>
+                      <span className="font-semibold">Future applications.</span>{" "}
+                      The same claim-and-evidence model can extend to manufacturing, insurance evidence, and supply-chain validation as Proofnest evolves.
+                    </li>
+                  </ul>
+                </CardHeader>
+              </Card>
+            </div>
+
+            <p className="mx-auto mt-6 max-w-[58rem] text-center text-xs leading-5 text-muted-foreground">
+              Marketplace names are examples only. Proofnest is an independent service and is not affiliated with these platforms.
+            </p>
           </div>
         </section>
 
