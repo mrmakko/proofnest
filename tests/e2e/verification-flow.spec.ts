@@ -33,18 +33,25 @@ test("client submission can be reviewed by an admin", async ({ page, context }) 
         await page.getByRole("link", { name: "New Verification" }).click()
         await expect(page.getByRole("heading", { name: "New Verification Request" })).toBeVisible()
 
+        await page.getByRole("combobox").click()
+        await page.getByRole("option", { name: "Account / Profile" }).click()
         await page.getByPlaceholder(/My Instagram Profile/).fill(subject)
         await page.getByRole("button", { name: /Continue/ }).click()
 
-        await page.getByLabel("Account Level").check()
+        await expect(page.getByText("Step 2: Define Scope", { exact: true })).toBeVisible()
+        await page.getByText("Account Level", { exact: true }).click()
         await page.getByRole("button", { name: /Continue/ }).click()
 
+        await expect(page.getByText("Step 3: Claim Details", { exact: true })).toBeVisible()
         await page.getByRole("combobox").click()
         await page.getByRole("option", { name: "Identity / Ownership" }).click()
         await page.getByRole("button", { name: /Continue/ }).click()
 
+        await expect(page.getByText("Step 4: Evidence", { exact: true })).toBeVisible()
         await page.getByPlaceholder("https://drive.google.com/...").fill("https://example.com/evidence.txt")
         await page.getByRole("button", { name: /Continue/ }).click()
+
+        await expect(page.getByText("Step 5: Review & Pay", { exact: true })).toBeVisible()
         await page.getByRole("button", { name: "Pay & Submit" }).click()
 
         await expect(page).toHaveURL(/\/dashboard$/)
