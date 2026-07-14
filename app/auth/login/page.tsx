@@ -43,11 +43,6 @@ export default function LoginPage() {
                     <LoginButton />
                 </form>
 
-                <div className="mt-4 p-4 bg-muted rounded-md text-xs font-mono space-y-1">
-                    <p className="font-bold mb-2">Demo Credentials:</p>
-                    <p>Admin: admin@proofnest.local / admin123</p>
-                    <p>Client: client@proofnest.local / client123</p>
-                </div>
             </div>
         </div>
     )

@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: proofnest
+      POSTGRES_USER: proofnest
+      POSTGRES_PASSWORD: proofnest
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - proofnest_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofnest -d proofnest"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  proofnest_postgres_data:
