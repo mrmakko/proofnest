@@ -25,7 +25,11 @@ RUN npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL="postgresql://proofnest:proofnest@localhost:5432/proofnest?schema=public"
-RUN npx prisma generate && npm run build
+# Auth.js validates its configuration while Next compiles route modules. This
+# is a non-secret build-only placeholder; Dokku supplies the real value at run time.
+RUN export AUTH_SECRET="build-only-placeholder-not-used-at-runtime" \
+  && npx prisma generate \
+  && npm run build
 
 FROM base AS runner
 WORKDIR /app
