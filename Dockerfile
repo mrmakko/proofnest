@@ -3,24 +3,31 @@
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
 
+# Prisma's native engine requires OpenSSL at runtime. Keep the package-manager
+# metadata out of the image after installation.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
+
 FROM base AS dependencies
 COPY package.json package-lock.json ./
+COPY prisma/schema.prisma ./prisma/schema.prisma
 # Generate the Prisma client explicitly after installing production dependencies.
 # A placeholder is sufficient because this step does not connect to the database.
 RUN npm ci --omit=dev --ignore-scripts
-COPY prisma ./prisma
 ENV DATABASE_URL="postgresql://proofnest:proofnest@localhost:5432/proofnest?schema=public"
 RUN npx prisma generate
 
 FROM base AS builder
 COPY package.json package-lock.json ./
+COPY prisma/schema.prisma ./prisma/schema.prisma
 RUN npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL="postgresql://proofnest:proofnest@localhost:5432/proofnest?schema=public"
 RUN npx prisma generate && npm run build
 
-FROM node:22-bookworm-slim AS runner
+FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
