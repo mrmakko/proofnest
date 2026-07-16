@@ -1,0 +1,33 @@
+# Dependencies and build output are recreated in Docker build stages.
+node_modules
+.next
+out
+
+# Local configuration and data.
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+
+# Test and development artifacts.
+coverage
+test-results
+playwright-report
+blob-report
+tests
+.agents
+.codex
+
+# VCS, documentation, and local deployment files are not needed to build or run.
+.git
+.gitignore
+README.md
+Proofnest_Project_Description.md
+compose.yaml
+playwright.config.ts
+eslint.config.mjs
+npm-debug.log*
+
+# Root-level branding asset is not used by the application.
+logo.png
