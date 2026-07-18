@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://proofnest.org"),
-  title: "Proofnest - Verify Evidence. Build Trust.",
+  title: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust.",
   description:
-    "Proofnest provides independent, evidence-based verification for specific claims about accounts, online resources, ownership, and processes.",
+    "Proofnest helps people and organizations submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.",
   applicationName: "Proofnest",
   keywords: [
     "evidence verification",
@@ -25,6 +25,9 @@ export const metadata: Metadata = {
     "listing verification",
     "independent verification",
     "digital evidence",
+    "evidence pack",
+    "proof bundle",
+    "tamper-evident audit trail",
   ],
   authors: [{ name: "Proofnest Team", url: "https://proofnest.org" }],
   creator: "Proofnest Team",
@@ -47,17 +50,17 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "/",
     siteName: "Proofnest",
-    title: "Proofnest - Verify Evidence. Build Trust.",
+    title: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust.",
     description:
-      "Independent, evidence-based verification for specific claims about accounts, resources, ownership, and processes.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Proofnest - Verify Evidence. Build Trust." }],
+      "Submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust." }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Proofnest - Verify Evidence. Build Trust.",
+    title: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust.",
     description:
-      "Independent, evidence-based verification for specific claims about accounts, resources, ownership, and processes.",
-    images: [{ url: "/twitter-image", alt: "Proofnest - Verify Evidence. Build Trust." }],
+      "Submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.",
+    images: [{ url: "/twitter-image", alt: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust." }],
   },
 };
 
