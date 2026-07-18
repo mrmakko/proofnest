@@ -27,6 +27,9 @@ enum CaseStatus {
   in_review
   decided
   expired
+  revoked
+  superseded
+  disputed
   cancelled
 }
 

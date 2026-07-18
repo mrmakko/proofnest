@@ -2,8 +2,11 @@
 
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { buildEvidencePackManifest, sha256Hex } from "@/lib/evidence"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+
+const MVP_POLICY_VERSION = "policy/v0-super-admin"
 
 const createCaseSchema = z.object({
     subjectType: z.enum(["person", "account", "object", "process"]),
@@ -32,6 +35,9 @@ const caseStatuses = [
     "in_review",
     "decided",
     "expired",
+    "revoked",
+    "superseded",
+    "disputed",
     "cancelled",
 ] as const
 
@@ -106,16 +112,42 @@ export async function createVerificationRequest(input: CreateCaseInput) {
             },
         })
 
+        const evidenceItems = []
         if (formData.evidenceUrl) {
-            await tx.evidenceItem.create({
+            const item = await tx.evidenceItem.create({
                 data: {
                     evidencePackId: evidencePack.id,
                     type: "archive",
                     storageUrl: formData.evidenceUrl,
+                    // Hash of the reference, not of remote content: proves which link
+                    // was submitted, until file uploads bring true content hashes.
+                    sha256: sha256Hex(`url:${formData.evidenceUrl}`),
                     metadataJson: JSON.stringify({ source: "user_provided_url" }),
                 },
             })
+            evidenceItems.push(item)
         }
+
+        const { manifestJson, packHash } = buildEvidencePackManifest({
+            claimId: claim.id,
+            claimStatement: claim.statement,
+            resourceSnapshotId: snapshotId,
+            resourceSnapshotContentHash: null,
+            items: evidenceItems.map((item) => ({
+                id: item.id,
+                type: item.type,
+                sha256: item.sha256,
+                sizeBytes: item.sizeBytes,
+                source: item.storageUrl,
+            })),
+            policyVersion: MVP_POLICY_VERSION,
+            submissionCutoff: new Date(),
+        })
+
+        await tx.evidencePack.update({
+            where: { id: evidencePack.id },
+            data: { manifestJson, packHash },
+        })
 
         return tx.verificationCase.create({
             data: {
@@ -134,6 +166,74 @@ export async function createVerificationRequest(input: CreateCaseInput) {
     return { success: true, caseId: verificationCase.id }
 }
 
+const decideCaseSchema = z.object({
+    caseId: z.string().trim().min(1),
+    verdict: z.enum(["pass", "fail", "uncertain"]),
+    confidence: z.enum(["high", "medium", "low"]).default("medium"),
+    summary: z.string().trim().max(2000).optional(),
+})
+
+type DecideCaseInput = z.input<typeof decideCaseSchema>
+
+export async function decideCase(input: DecideCaseInput) {
+    const session = await auth()
+    if (session?.user?.role !== "ADMIN") {
+        return { success: false, error: "Unauthorized" }
+    }
+
+    const parsed = decideCaseSchema.safeParse(input)
+    if (!parsed.success) return { success: false, error: "Invalid decision input" }
+    const { caseId, verdict, confidence, summary } = parsed.data
+
+    try {
+        await prisma.$transaction(async (tx) => {
+            const verificationCase = await tx.verificationCase.findUniqueOrThrow({
+                where: { id: caseId },
+                include: { claim: { include: { claimType: true } } },
+            })
+
+            if (!["queued", "in_review"].includes(verificationCase.status)) {
+                throw new Error(`Cannot decide a case in status "${verificationCase.status}"`)
+            }
+
+            const decidedAt = new Date()
+            const validUntil = new Date(decidedAt)
+            validUntil.setDate(validUntil.getDate() + verificationCase.claim.claimType.defaultValidityDays)
+
+            await tx.caseDecision.create({
+                data: {
+                    caseId,
+                    finalVerdict: verdict,
+                    finalConfidence: confidence,
+                    decidedAt,
+                    rulesVersion: MVP_POLICY_VERSION,
+                    explanationJson: JSON.stringify({
+                        summary: summary ?? null,
+                        decidedBy: session.user.id,
+                    }),
+                },
+            })
+
+            await tx.verificationCase.update({
+                where: { id: caseId },
+                data: {
+                    status: "decided",
+                    validFrom: decidedAt,
+                    validUntil,
+                    decisionSummary: summary ?? null,
+                },
+            })
+        })
+
+        revalidatePath("/admin/queue")
+        revalidatePath("/dashboard")
+        return { success: true }
+    } catch (error) {
+        console.error("Failed to decide case", error)
+        return { success: false, error: "Failed to record decision" }
+    }
+}
+
 export async function updateCaseStatus(caseId: string, newStatus: string) {
     const session = await auth()
     if (session?.user?.role !== "ADMIN") {
@@ -142,6 +242,11 @@ export async function updateCaseStatus(caseId: string, newStatus: string) {
 
     const parsed = updateStatusSchema.safeParse({ caseId, newStatus })
     if (!parsed.success) return { success: false, error: "Invalid status update" }
+
+    // A decision record is mandatory for "decided" — use decideCase instead.
+    if (parsed.data.newStatus === "decided") {
+        return { success: false, error: "Use decideCase to publish a decision" }
+    }
 
     try {
         await prisma.verificationCase.update({

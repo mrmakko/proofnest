@@ -43,7 +43,6 @@ import { useRouter } from "next/navigation"
 export default function NewVerificationPage() {
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [isPaying] = useState(false)
     const router = useRouter()
 
     // ... form setup
@@ -117,7 +116,7 @@ export default function NewVerificationPage() {
                         {step === 2 && "Step 2: Define Scope"}
                         {step === 3 && "Step 3: Claim Details"}
                         {step === 4 && "Step 4: Evidence"}
-                        {step === 5 && "Step 5: Review & Pay"}
+                        {step === 5 && "Step 5: Review & Submit"}
                     </CardTitle>
                     <CardDescription>
                         {step === 1 && "Who or what is this verification about?"}
@@ -256,12 +255,14 @@ export default function NewVerificationPage() {
                                     </div>
                                     <Separator />
                                     <div className="flex justify-between text-lg font-bold">
-                                        <span>Total (Escrow):</span>
-                                        <span>50.00 USDC</span>
+                                        <span>Standard review:</span>
+                                        <span>$49.00</span>
                                     </div>
                                 </div>
                                 <p className="text-sm text-muted-foreground">
-                                    Funds will be held in a smart contract. If verification is not completed within 72 hours, you will be automatically refunded.
+                                    On submission your evidence package is locked and hashed. During the beta we will
+                                    contact you about payment after reviewing your submission — you will not be charged
+                                    automatically. If no decision is reached, you pay nothing.
                                 </p>
                             </div>
                         )}
@@ -275,7 +276,7 @@ export default function NewVerificationPage() {
                         <Button onClick={nextStep}>Continue <ChevronRight className="ml-2 h-4 w-4" /></Button>
                     ) : (
                         <Button onClick={form.handleSubmit(onSubmit)} disabled={isSubmitting}>
-                            {isSubmitting ? "Processing..." : "Pay & Submit"}
+                            {isSubmitting ? "Processing..." : "Submit for Review"}
                         </Button>
                     )}
 
@@ -283,24 +284,6 @@ export default function NewVerificationPage() {
 
             </Card>
 
-            {/* Payment Overlay */}
-            {isPaying && (
-                <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
-                    <Card className="w-[350px]">
-                        <CardHeader className="text-center">
-                            <CardTitle>Processing Payment</CardTitle>
-                            <CardDescription>Escrow Smart Contract Interaction</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex flex-col items-center justify-center py-6 space-y-4">
-                            <div className="relative h-16 w-16">
-                                <div className="absolute inset-0 rounded-full border-4 border-muted"></div>
-                                <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
-                            </div>
-                            <p className="text-sm text-muted-foreground animate-pulse">Waiting for network confirmation...</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            )}
         </div>
     )
 }

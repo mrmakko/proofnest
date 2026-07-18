@@ -24,7 +24,7 @@ const SITE_URL = "https://proofnest.org"
 
 type VerificationView = {
     publicId: string
-    status: "verified" | "rejected" | "inconclusive" | "expired" | "revoked"
+    status: "verified" | "rejected" | "inconclusive" | "expired" | "revoked" | "superseded" | "disputed"
     claimStatement: string
     claimType: string
     subject: { label: string; type: string }
@@ -112,17 +112,19 @@ async function loadVerification(publicId: string): Promise<VerificationView | nu
             caseDecisions: { orderBy: { decidedAt: "desc" }, take: 1 },
         },
     })
-    if (!verificationCase || verificationCase.status === "draft") return null
+    const publiclyVisible = ["decided", "expired", "revoked", "superseded", "disputed"]
+    if (!verificationCase || !publiclyVisible.includes(verificationCase.status)) return null
 
     const decision = verificationCase.caseDecisions[0]
+    const lifecycleStatuses = ["expired", "revoked", "superseded", "disputed"] as const
+    const lifecycle = lifecycleStatuses.find((s) => s === verificationCase.status)
     const status: VerificationView["status"] =
-        verificationCase.status === "expired"
-            ? "expired"
-            : decision?.finalVerdict === "pass"
-              ? "verified"
-              : decision?.finalVerdict === "fail"
-                ? "rejected"
-                : "inconclusive"
+        lifecycle ??
+        (decision?.finalVerdict === "pass"
+            ? "verified"
+            : decision?.finalVerdict === "fail"
+              ? "rejected"
+              : "inconclusive")
 
     return {
         publicId,
@@ -170,6 +172,8 @@ const statusConfig = {
     inconclusive: { label: "Inconclusive", className: "bg-slate-100 text-slate-800", Icon: HelpCircle },
     expired: { label: "Expired", className: "bg-orange-100 text-orange-800", Icon: Clock },
     revoked: { label: "Revoked", className: "bg-red-100 text-red-800", Icon: XCircle },
+    superseded: { label: "Superseded", className: "bg-orange-100 text-orange-800", Icon: Clock },
+    disputed: { label: "Disputed", className: "bg-orange-100 text-orange-800", Icon: HelpCircle },
 } as const
 
 function formatDate(iso: string) {

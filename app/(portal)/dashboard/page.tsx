@@ -100,9 +100,15 @@ export default async function DashboardPage() {
                                             {new Date(verification.createdAt).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            <Button variant="ghost" size="sm" disabled className="opacity-50" title="Detail view coming soon">
-                                                View
-                                            </Button>
+                                            {["decided", "expired", "revoked", "superseded", "disputed"].includes(verification.status) ? (
+                                                <Link href={`/v/${verification.publicId}`}>
+                                                    <Button variant="ghost" size="sm">View</Button>
+                                                </Link>
+                                            ) : (
+                                                <Button variant="ghost" size="sm" disabled className="opacity-50" title="Available after a decision is published">
+                                                    View
+                                                </Button>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -123,6 +129,10 @@ function StatusBadge({ status }: { status: string }) {
         queued: "bg-blue-100 text-blue-800",
         in_review: "bg-purple-100 text-purple-800",
         decided: "bg-green-100 text-green-800",
+        expired: "bg-orange-100 text-orange-800",
+        revoked: "bg-red-100 text-red-800",
+        superseded: "bg-orange-100 text-orange-800",
+        disputed: "bg-orange-100 text-orange-800",
     }
 
     return (

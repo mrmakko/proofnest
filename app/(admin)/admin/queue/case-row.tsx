@@ -1,12 +1,14 @@
 
 "use client"
 
-import { updateCaseStatus } from "@/app/actions"
+import { decideCase, updateCaseStatus } from "@/app/actions"
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +27,13 @@ export function AdminCaseRow({ caseData }: { caseData: AdminCase }) {
     const handleStatusChange = async (newStatus: string) => {
         setIsUpdating(true)
         await updateCaseStatus(caseData.id, newStatus)
+        setIsUpdating(false)
+    }
+
+    const handleDecision = async (verdict: "pass" | "fail" | "uncertain") => {
+        setIsUpdating(true)
+        const result = await decideCase({ caseId: caseData.id, verdict })
+        if (!result.success) alert(result.error)
         setIsUpdating(false)
     }
 
@@ -56,10 +65,21 @@ export function AdminCaseRow({ caseData }: { caseData: AdminCase }) {
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Workflow</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleStatusChange("queued")}>Queued</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleStatusChange("in_review")}>In Review</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleStatusChange("decided")}>Decided (Pass)</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleStatusChange("cancelled")}>Cancelled</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel>Decide</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => handleDecision("pass")}>Verified (pass)</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDecision("fail")}>Rejected (fail)</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleDecision("uncertain")}>Inconclusive</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel>Lifecycle</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => handleStatusChange("revoked")}>Revoked</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleStatusChange("superseded")}>Superseded</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleStatusChange("disputed")}>Disputed</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleStatusChange("expired")}>Expired</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             </TableCell>
