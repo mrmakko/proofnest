@@ -16,16 +16,17 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://proofnest.org"),
   title: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust.",
   description:
-    "Proofnest helps people and organizations submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.",
+    "Independent, evidence-backed verification for marketplace sellers and makers. Attach a reviewed verification page to any listing — proof your product, process, and shop are real.",
   applicationName: "Proofnest",
   keywords: [
-    "evidence verification",
-    "claim verification",
-    "account ownership verification",
+    "seller verification",
+    "handmade verification",
     "listing verification",
+    "marketplace seller trust",
+    "authenticity verification",
+    "shop ownership verification",
+    "evidence verification",
     "independent verification",
-    "digital evidence",
-    "evidence pack",
     "proof bundle",
     "tamper-evident audit trail",
   ],
@@ -52,14 +53,14 @@ export const metadata: Metadata = {
     siteName: "Proofnest",
     title: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust.",
     description:
-      "Submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.",
+      "Independent, evidence-backed verification for marketplace sellers and makers — a reviewed verification page you can attach to any listing.",
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust." }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust.",
     description:
-      "Submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.",
+      "Independent, evidence-backed verification for marketplace sellers and makers — a reviewed verification page you can attach to any listing.",
     images: [{ url: "/twitter-image", alt: "Proofnest - Verify Evidence. Preserve Decisions. Build Trust." }],
   },
 };

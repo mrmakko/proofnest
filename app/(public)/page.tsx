@@ -20,7 +20,7 @@ const structuredData = {
       url: "https://proofnest.org/",
       name: "Proofnest",
       description:
-        "Proofnest helps people and organizations submit evidence, review real-world claims, and publish independently verifiable decisions.",
+        "Proofnest gives marketplace sellers and makers an independent, evidence-backed verification page they can attach to any listing — proof that the product, process, or account behind a sale is real.",
       publisher: { "@id": "https://proofnest.org/#organization" },
       inLanguage: "en",
     },
@@ -79,7 +79,9 @@ export default function LandingPage() {
               Build Trust.
             </h1>
             <p className="max-w-[42rem] leading-normal text-muted-foreground sm:text-xl sm:leading-8">
-              Proofnest helps people and organizations submit evidence, review real-world claims, and publish independently verifiable decisions — without exposing private documents.
+              Buyers doubt everything they can&apos;t touch. Proofnest reviews your evidence and gives you an
+              independent verification page you can attach to any listing — proof that your product, your process,
+              and your shop are exactly what you say they are. Private documents stay private.
             </p>
             <div className="space-x-4">
               <Link href="/new">
@@ -101,32 +103,33 @@ export default function LandingPage() {
         <section id="features" className="container space-y-6 bg-slate-50 py-8 dark:bg-transparent md:py-12 lg:py-24 rounded-3xl my-8">
           <div className="mx-auto flex max-w-[58rem] flex-col items-center space-y-4 text-center">
             <h2 className="font-heading text-3xl leading-[1.1] sm:text-3xl md:text-6xl font-bold">
-              Universal Claim Verification
+              Prove What Buyers Can&apos;t See
             </h2>
             <p className="max-w-[85%] leading-normal text-muted-foreground sm:text-lg sm:leading-7">
-              Proofnest acts as a neutral third party to validate your claims and freeze evidence in time.
+              Proofnest is the neutral third party between you and a skeptical buyer: your claim is reviewed against
+              evidence, and the evidence is frozen in time.
             </p>
           </div>
           <div className="mx-auto grid justify-center gap-4 sm:grid-cols-2 md:max-w-[64rem] md:grid-cols-3">
             <Card>
               <CardHeader>
                 <FileText className="h-10 w-10 mb-2 text-primary" />
-                <CardTitle>Resource Snapshot</CardTitle>
-                <CardDescription>Fix what a webpage, listing, or post said at a specific moment — and prove it never changed.</CardDescription>
+                <CardTitle>Listing Snapshot</CardTitle>
+                <CardDescription>Freeze what your listing said and showed on the day it was verified — so nobody can claim it promised something else.</CardDescription>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
                 <CheckCircle className="h-10 w-10 mb-2 text-primary" />
-                <CardTitle>Account Ownership</CardTitle>
-                <CardDescription>Prove you control an external account without sharing login credentials.</CardDescription>
+                <CardTitle>Shop Ownership</CardTitle>
+                <CardDescription>Prove the shop, store, or social account behind a sale is really yours — without ever sharing login credentials.</CardDescription>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
                 <ShieldCheck className="h-10 w-10 mb-2 text-primary" />
-                <CardTitle>Process Authenticity</CardTitle>
-                <CardDescription>Show that a physical or digital process was performed as claimed, backed by reviewed evidence.</CardDescription>
+                <CardTitle>&ldquo;Made by Me&rdquo; Proof</CardTitle>
+                <CardDescription>Show that you actually make what you sell — workshop photos, production video, and materials, reviewed and locked as evidence.</CardDescription>
               </CardHeader>
             </Card>
           </div>
@@ -143,7 +146,7 @@ export default function LandingPage() {
                 Who is Proofnest for?
               </h2>
               <p className="max-w-[85%] leading-normal text-muted-foreground sm:text-lg sm:leading-7">
-                Proofnest helps people and businesses turn specific claims into evidence-backed, independently reviewed proof.
+                Built first for sellers whose word is their product — and for the platforms and agencies that back them.
               </p>
             </div>
 
@@ -154,27 +157,28 @@ export default function LandingPage() {
                     <Users className="h-6 w-6" />
                   </div>
                   <div className="space-y-2">
-                    <CardTitle className="text-2xl">For individuals and sellers</CardTitle>
+                    <CardTitle className="text-2xl">For sellers and makers</CardTitle>
                     <CardDescription className="text-base leading-7">
-                      Create shareable proof for the exact account, listing, object, or process behind your claim.
+                      One verification page, attached to your listing, that answers the question every buyer silently
+                      asks: &ldquo;is this real?&rdquo;
                     </CardDescription>
                   </div>
                   <ul className="space-y-4 text-sm leading-6 sm:text-base">
                     <li>
-                      <span className="font-semibold">Marketplace sellers.</span>{" "}
-                      Show control of an Etsy, eBay, Amazon Marketplace, Vinted, or Depop account or listing.
+                      <span className="font-semibold">Handmade sellers and creators.</span>{" "}
+                      Prove your Etsy or craft-fair products are made by you, in your workshop — not resold from a factory catalog.
                     </li>
                     <li>
-                      <span className="font-semibold">Creators and makers.</span>{" "}
-                      An Etsy maker can document how a handmade product was created.
+                      <span className="font-semibold">High-value and collectible sellers.</span>{" "}
+                      Back an eBay collectible, a vintage find, or a branded item on Vinted or Depop with reviewed ownership and condition evidence.
                     </li>
                     <li>
-                      <span className="font-semibold">Owners and collectors.</span>{" "}
-                      An eBay seller can link ownership evidence to a collectible, while a Vinted or Depop seller can support a claim about a branded item.
+                      <span className="font-semibold">Sellers building a name across platforms.</span>{" "}
+                      Your verification is portable: the same page and QR code work on every marketplace, your own site, and social profiles.
                     </li>
                     <li>
-                      <span className="font-semibold">Anyone who needs shareable proof.</span>{" "}
-                      Tie reviewed evidence to one defined claim, resource snapshot, and validity period.
+                      <span className="font-semibold">Anyone tired of &ldquo;trust me&rdquo;.</span>{" "}
+                      Replace promises with a reviewed claim, frozen evidence, and a validity period a stranger can check in one click.
                     </li>
                   </ul>
                 </CardHeader>
@@ -186,27 +190,28 @@ export default function LandingPage() {
                     <Store className="h-6 w-6" />
                   </div>
                   <div className="space-y-2">
-                    <CardTitle className="text-2xl">For businesses and platforms</CardTitle>
+                    <CardTitle className="text-2xl">For platforms, agencies, and brands</CardTitle>
                     <CardDescription className="text-base leading-7">
-                      Add an independent evidence layer to marketplace, product, and operational workflows.
+                      A ready-made evidence-review layer: consistent decisions, public verification pages, and a full
+                      audit trail — without building it in-house.
                     </CardDescription>
                   </div>
                   <ul className="space-y-4 text-sm leading-6 sm:text-base">
                     <li>
-                      <span className="font-semibold">Marketplaces and commerce platforms.</span>{" "}
-                      Complement account checks with evidence tied to individual sellers and listings.
+                      <span className="font-semibold">Specialist and handmade marketplaces.</span>{" "}
+                      Reduce seller fraud with evidence reviews tied to individual sellers and listings — beyond basic account checks.
                     </li>
                     <li>
-                      <span className="font-semibold">Brands and specialist marketplaces.</span>{" "}
-                      Review evidence for art, collectibles, luxury goods, and handmade products such as watches, handbags, or artwork.
+                      <span className="font-semibold">Marketplace agencies.</span>{" "}
+                      Offer verification as part of onboarding the sellers you manage, with a consistent process across clients.
                     </li>
                     <li>
-                      <span className="font-semibold">Listing verification.</span>{" "}
-                      An Amazon Marketplace seller can show that a product and submitted documents correspond to a particular listing.
+                      <span className="font-semibold">Brands with verified-seller programs.</span>{" "}
+                      Anchor your program in independently reviewed evidence for luxury goods, art, collectibles, and craft.
                     </li>
                     <li>
-                      <span className="font-semibold">Future applications.</span>{" "}
-                      The same claim-and-evidence model can extend to manufacturing, insurance evidence, and supply-chain validation as Proofnest evolves.
+                      <span className="font-semibold">Growing from here.</span>{" "}
+                      The same claim-and-evidence model extends to manufacturing, insurance evidence, and supply-chain validation as Proofnest evolves.
                     </li>
                   </ul>
                 </CardHeader>
