@@ -24,11 +24,24 @@ export async function createCaseCheckout(input: {
     customerEmail?: string | null
 }): Promise<{ checkoutId: string; url: string }> {
     const polar = polarClient()
-    const checkout = await polar.checkouts.create({
+    const base = {
         products: [process.env.POLAR_PRODUCT_ID!],
         successUrl: `${appUrl()}/dashboard?paid=${input.publicId}`,
         metadata: { caseId: input.caseId },
-        ...(input.customerEmail ? { customerEmail: input.customerEmail } : {}),
-    })
-    return { checkoutId: checkout.id, url: checkout.url }
+    }
+    try {
+        const checkout = await polar.checkouts.create({
+            ...base,
+            ...(input.customerEmail ? { customerEmail: input.customerEmail } : {}),
+        })
+        return { checkoutId: checkout.id, url: checkout.url }
+    } catch (error) {
+        // Polar rejects reserved-TLD emails (e.g. dev accounts on .local) with 422.
+        // The checkout page collects the email itself, so retry without prefilling.
+        if (input.customerEmail && error instanceof Error && "statusCode" in error && error.statusCode === 422) {
+            const checkout = await polar.checkouts.create(base)
+            return { checkoutId: checkout.id, url: checkout.url }
+        }
+        throw error
+    }
 }
