@@ -25,6 +25,10 @@ RUN npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL="postgresql://proofnest:proofnest@localhost:5432/proofnest?schema=public"
+# NEXT_PUBLIC_* values are inlined into the client bundle at build time, so they
+# must arrive as build args (dokku docker-options build), not runtime config.
+ARG NEXT_PUBLIC_PAYMENTS_ENABLED=""
+ENV NEXT_PUBLIC_PAYMENTS_ENABLED=$NEXT_PUBLIC_PAYMENTS_ENABLED
 # Auth.js validates its configuration while Next compiles route modules. This
 # is a non-secret build-only placeholder; Dokku supplies the real value at run time.
 RUN export AUTH_SECRET="build-only-placeholder-not-used-at-runtime" \
