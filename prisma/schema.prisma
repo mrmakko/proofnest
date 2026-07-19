@@ -292,5 +292,25 @@ model CaseDecision {
   rulesVersion    String?
   explanationJson String?
 
-  case VerificationCase @relation(fields: [caseId], references: [id])
+  // Merkle anchoring: canonical hash of the decision record and its inclusion
+  // proof once the decision has been committed to an anchor batch.
+  decisionHash    String? @unique
+  anchorBatchId   String?
+  merkleProofJson String?
+
+  case        VerificationCase @relation(fields: [caseId], references: [id])
+  anchorBatch AnchorBatch?     @relation(fields: [anchorBatchId], references: [id])
+}
+
+model AnchorBatch {
+  id             String    @id @default(cuid())
+  merkleRoot     String    @unique
+  itemCount      Int
+  provider       String // opentimestamps
+  status         String // submitted | confirmed
+  otsProofBase64 String?
+  createdAt      DateTime  @default(now())
+  anchoredAt     DateTime?
+
+  decisions CaseDecision[]
 }

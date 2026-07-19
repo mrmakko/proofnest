@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { buildEvidencePackManifest, sha256Hex } from "@/lib/evidence"
+import { computeDecisionHash } from "@/lib/anchoring"
 import { createCaseCheckout, paymentsEnabled } from "@/lib/payments"
 import { evidenceTypeFromMime, saveEvidenceFile } from "@/lib/storage"
 import { revalidatePath } from "next/cache"
@@ -317,7 +318,7 @@ export async function decideCase(input: DecideCaseInput) {
         await prisma.$transaction(async (tx) => {
             const verificationCase = await tx.verificationCase.findUniqueOrThrow({
                 where: { id: caseId },
-                include: { claim: { include: { claimType: true } } },
+                include: { claim: { include: { claimType: true } }, evidencePack: true },
             })
 
             if (!["queued", "in_review"].includes(verificationCase.status)) {
@@ -338,6 +339,14 @@ export async function decideCase(input: DecideCaseInput) {
                     explanationJson: JSON.stringify({
                         summary: summary ?? null,
                         decidedBy: session.user.id,
+                    }),
+                    decisionHash: computeDecisionHash({
+                        casePublicId: verificationCase.publicId,
+                        verdict,
+                        confidence,
+                        decidedAt,
+                        rulesVersion: MVP_POLICY_VERSION,
+                        packHash: verificationCase.evidencePack.packHash,
                     }),
                 },
             })

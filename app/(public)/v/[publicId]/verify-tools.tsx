@@ -1,10 +1,11 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { CheckCircle, Download, FileSearch, XCircle } from "lucide-react"
+import { CheckCircle, Download, FileSearch, Link2, XCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 type KnownHash = { label: string; sha256: string }
+type MerkleProofStep = { side: "left" | "right"; hash: string }
 
 async function sha256Hex(file: File): Promise<string> {
     const buffer = await file.arrayBuffer()
@@ -77,6 +78,80 @@ export function HashCheck({ knownHashes }: { knownHashes: KnownHash[] }) {
                         reviewed, or it was not part of the evidence package.
                     </p>
                     <p className="mt-2 break-all font-mono text-xs text-red-800/60 dark:text-red-300/60">{result.hash}</p>
+                </div>
+            )}
+        </div>
+    )
+}
+
+function hexToBytes(hex: string): Uint8Array {
+    const bytes = new Uint8Array(hex.length / 2)
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16)
+    return bytes
+}
+
+function bytesToHex(bytes: ArrayBuffer): string {
+    return Array.from(new Uint8Array(bytes))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+}
+
+export function MerkleProofCheck({
+    decisionHash,
+    proof,
+    merkleRoot,
+}: {
+    decisionHash: string
+    proof: MerkleProofStep[]
+    merkleRoot: string
+}) {
+    const [result, setResult] = useState<"idle" | "checking" | "valid" | "invalid">("idle")
+
+    async function verify() {
+        setResult("checking")
+        let current = decisionHash
+        for (const step of proof) {
+            const pair =
+                step.side === "left"
+                    ? [hexToBytes(step.hash), hexToBytes(current)]
+                    : [hexToBytes(current), hexToBytes(step.hash)]
+            const concat = new Uint8Array(pair[0].length + pair[1].length)
+            concat.set(pair[0], 0)
+            concat.set(pair[1], pair[0].length)
+            current = bytesToHex(await crypto.subtle.digest("SHA-256", concat))
+        }
+        setResult(current === merkleRoot ? "valid" : "invalid")
+    }
+
+    return (
+        <div className="space-y-3">
+            <Button variant="outline" onClick={() => void verify()}>
+                <Link2 className="mr-2 h-4 w-4" />
+                Verify Merkle inclusion proof
+            </Button>
+            <p className="text-xs text-muted-foreground">
+                Recomputes the batch root from this decision hash and its inclusion proof, locally in your browser.
+            </p>
+            {result === "checking" && <p className="text-sm text-muted-foreground">Recomputing root…</p>}
+            {result === "valid" && (
+                <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm dark:border-green-900 dark:bg-green-950">
+                    <p className="flex items-center gap-2 font-semibold text-green-800 dark:text-green-300">
+                        <CheckCircle className="h-4 w-4" /> Proof valid
+                    </p>
+                    <p className="mt-1 text-green-800/80 dark:text-green-300/80">
+                        The decision hash is included in the anchored batch root. The decision existed at anchoring time
+                        and has not been altered since.
+                    </p>
+                </div>
+            )}
+            {result === "invalid" && (
+                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm dark:border-red-900 dark:bg-red-950">
+                    <p className="flex items-center gap-2 font-semibold text-red-800 dark:text-red-300">
+                        <XCircle className="h-4 w-4" /> Proof invalid
+                    </p>
+                    <p className="mt-1 text-red-800/80 dark:text-red-300/80">
+                        The recomputed root does not match the recorded batch root.
+                    </p>
                 </div>
             )}
         </div>

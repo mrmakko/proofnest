@@ -24,7 +24,7 @@ export type EvidencePackManifest = {
 }
 
 // Canonical JSON: stable key order so the hash is reproducible from the stored manifest.
-function canonicalize(value: unknown): string {
+export function canonicalize(value: unknown): string {
     if (value === null || typeof value !== "object") return JSON.stringify(value)
     if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`
     const entries = Object.entries(value as Record<string, unknown>)

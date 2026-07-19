@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { prisma } from "@/lib/prisma"
-import { HashCheck, ProofBundleDownload } from "./verify-tools"
+import { HashCheck, MerkleProofCheck, ProofBundleDownload } from "./verify-tools"
 
 const SITE_URL = "https://proofnest.org"
 
@@ -39,7 +39,13 @@ type VerificationView = {
     evidenceItems: { label: string; type: string; sha256: string }[]
     packHash?: string
     decisionHash?: string
-    anchor?: { network: string; anchoredAt: string }
+    anchor?: {
+        network: string
+        anchoredAt: string
+        merkleRoot?: string
+        merkleProof?: { side: "left" | "right"; hash: string }[]
+        itemCount?: number
+    }
     isExample?: boolean
 }
 
@@ -97,7 +103,12 @@ const exampleVerification: VerificationView = {
     ],
     packHash: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
     decisionHash: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
-    anchor: { network: "Solana (batched Merkle anchor)", anchoredAt: "2026-07-01T12:00:00Z" },
+    anchor: {
+        network: "OpenTimestamps / Bitcoin (batched Merkle anchor)",
+        anchoredAt: "2026-07-01T12:00:00Z",
+        merkleRoot: "aa1cf3a5f80b1a6dbe8a3743e14f0e2c9c6ff7912a83b0b76c9a3f2f5cf6bb0d",
+        itemCount: 128,
+    },
     isExample: true,
 }
 
@@ -109,7 +120,11 @@ async function loadVerification(publicId: string): Promise<VerificationView | nu
         include: {
             claim: { include: { subject: true, resource: true, claimType: true } },
             evidencePack: { include: { items: true } },
-            caseDecisions: { orderBy: { decidedAt: "desc" }, take: 1 },
+            caseDecisions: {
+                orderBy: { decidedAt: "desc" },
+                take: 1,
+                include: { anchorBatch: true },
+            },
         },
     })
     const publiclyVisible = ["decided", "expired", "revoked", "superseded", "disputed"]
@@ -161,8 +176,17 @@ async function loadVerification(publicId: string): Promise<VerificationView | nu
                 sha256: item.sha256 as string,
             })),
         packHash: verificationCase.evidencePack.packHash ?? undefined,
-        decisionHash: undefined,
-        anchor: undefined,
+        decisionHash: decision?.decisionHash ?? undefined,
+        anchor:
+            decision?.anchorBatch != null
+                ? {
+                      network: "OpenTimestamps / Bitcoin (batched Merkle anchor)",
+                      anchoredAt: (decision.anchorBatch.anchoredAt ?? decision.anchorBatch.createdAt).toISOString(),
+                      merkleRoot: decision.anchorBatch.merkleRoot,
+                      merkleProof: decision.merkleProofJson ? JSON.parse(decision.merkleProofJson) : undefined,
+                      itemCount: decision.anchorBatch.itemCount,
+                  }
+                : undefined,
     }
 }
 
@@ -232,7 +256,7 @@ export default async function VerificationPage({
         decisionHash: verification.decisionHash ?? null,
         anchor: verification.anchor ?? null,
         verificationInstructions:
-            "Compute the SHA-256 hash of any evidence file you hold and compare it with the hashes in this bundle. A matching hash proves the file is byte-identical to what was reviewed.",
+            "Compute the SHA-256 hash of any evidence file you hold and compare it with the hashes in this bundle. A matching hash proves the file is byte-identical to what was reviewed. If an anchor is present, recompute the batch root from decisionHash and anchor.merkleProof (hash pairs bottom-up: sha256(left || right) over raw bytes) and compare it with anchor.merkleRoot; the root is timestamped via OpenTimestamps.",
     }
 
     return (
@@ -425,6 +449,14 @@ export default async function VerificationPage({
                                             ? `${verification.anchor.network} — anchored ${formatDate(verification.anchor.anchoredAt)}`
                                             : "Pending inclusion in the next anchor batch."}
                                     </dd>
+                                    {verification.anchor?.merkleRoot && (
+                                        <dd className="mt-1 break-all font-mono text-xs text-muted-foreground">
+                                            Batch root: {verification.anchor.merkleRoot}
+                                            {verification.anchor.itemCount
+                                                ? ` (${verification.anchor.itemCount} decision${verification.anchor.itemCount === 1 ? "" : "s"})`
+                                                : null}
+                                        </dd>
+                                    )}
                                 </div>
                             </dl>
                             <div className="flex flex-col items-center gap-2">
@@ -445,6 +477,18 @@ export default async function VerificationPage({
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <HashCheck knownHashes={knownHashes} />
+                            {verification.decisionHash &&
+                                verification.anchor?.merkleRoot &&
+                                verification.anchor.merkleProof && (
+                                    <>
+                                        <Separator />
+                                        <MerkleProofCheck
+                                            decisionHash={verification.decisionHash}
+                                            proof={verification.anchor.merkleProof}
+                                            merkleRoot={verification.anchor.merkleRoot}
+                                        />
+                                    </>
+                                )}
                             <Separator />
                             <div className="space-y-2">
                                 <ProofBundleDownload bundle={proofBundle} publicId={verification.publicId} />
