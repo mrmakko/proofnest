@@ -69,8 +69,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // suppressHydrationWarning: browser extensions (anti-fingerprinting etc.)
+  // inject attributes into <html> before React hydrates; only this tag's
+  // attribute diff is suppressed, children are still validated.
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
