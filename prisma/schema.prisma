@@ -239,6 +239,21 @@ model VerificationCase {
 
   reviews       ReviewAssignment[]
   caseDecisions CaseDecision[]
+  payments      Payment[]
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  caseId          String
+  provider        String // polar
+  providerOrderId String   @unique
+  checkoutId      String?
+  amountCents     Int
+  currency        String
+  status          String // paid | refunded
+  createdAt       DateTime @default(now())
+
+  case VerificationCase @relation(fields: [caseId], references: [id])
 }
 
 model ReviewAssignment {

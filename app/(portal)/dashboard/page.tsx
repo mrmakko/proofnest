@@ -4,7 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link"
 import { PlusCircle } from "lucide-react"
 import { auth } from "@/lib/auth"
+import { paymentsEnabled } from "@/lib/payments"
 import { prisma } from "@/lib/prisma"
+import { PayButton } from "./pay-button"
 import { Badge } from "@/components/ui/badge"
 import {
     Table,
@@ -100,7 +102,9 @@ export default async function DashboardPage() {
                                             {new Date(verification.createdAt).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            {["decided", "expired", "revoked", "superseded", "disputed"].includes(verification.status) ? (
+                                            {verification.status === "awaiting_payment" && paymentsEnabled() ? (
+                                                <PayButton caseId={verification.id} />
+                                            ) : ["decided", "expired", "revoked", "superseded", "disputed"].includes(verification.status) ? (
                                                 <Link href={`/v/${verification.publicId}`}>
                                                     <Button variant="ghost" size="sm">View</Button>
                                                 </Link>

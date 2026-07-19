@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { buildEvidencePackManifest, sha256Hex } from "@/lib/evidence"
+import { createCaseCheckout, paymentsEnabled } from "@/lib/payments"
 import { evidenceTypeFromMime, saveEvidenceFile } from "@/lib/storage"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
@@ -234,7 +235,9 @@ export async function createVerificationRequest(input: CreateCaseInput | FormDat
             data: {
                 claimId: claim.id,
                 evidencePackId: evidencePack.id,
-                status: "queued",
+                // With payments configured the case waits for checkout; the Polar
+                // webhook moves it to "queued" once the order is paid.
+                status: paymentsEnabled() ? "awaiting_payment" : "queued",
                 pricingTierId: "mvp_standard",
                 validFrom: new Date(),
                 requesterId: session.user.id,
@@ -242,9 +245,53 @@ export async function createVerificationRequest(input: CreateCaseInput | FormDat
         })
     })
 
+    let checkoutUrl: string | null = null
+    if (paymentsEnabled()) {
+        try {
+            const checkout = await createCaseCheckout({
+                caseId: verificationCase.id,
+                publicId: verificationCase.publicId,
+                customerEmail: session.user.email,
+            })
+            checkoutUrl = checkout.url
+        } catch (error) {
+            // Case stays in awaiting_payment; the dashboard offers a retry.
+            console.error("Failed to create Polar checkout", error)
+        }
+    }
+
     revalidatePath("/dashboard")
     revalidatePath("/admin/queue")
-    return { success: true, caseId: verificationCase.id }
+    return { success: true, caseId: verificationCase.id, checkoutUrl }
+}
+
+export async function startCaseCheckout(caseId: string) {
+    const session = await auth()
+    if (!session?.user?.id) return { success: false as const, error: "Unauthorized" }
+    if (!paymentsEnabled()) return { success: false as const, error: "Payments are not enabled" }
+
+    const verificationCase = await prisma.verificationCase.findUnique({
+        where: { id: caseId },
+        select: { id: true, publicId: true, status: true, requesterId: true },
+    })
+    if (!verificationCase || verificationCase.requesterId !== session.user.id) {
+        return { success: false as const, error: "Not found" }
+    }
+    if (verificationCase.status !== "awaiting_payment") {
+        return { success: false as const, error: "This case does not need payment" }
+    }
+
+    try {
+        const checkout = await createCaseCheckout({
+            caseId: verificationCase.id,
+            publicId: verificationCase.publicId,
+            customerEmail: session.user.email,
+        })
+        return { success: true as const, checkoutUrl: checkout.url }
+    } catch (error) {
+        console.error("Failed to create Polar checkout", error)
+        return { success: false as const, error: "Could not start checkout, try again" }
+    }
 }
 
 const decideCaseSchema = z.object({

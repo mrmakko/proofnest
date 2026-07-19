@@ -136,7 +136,11 @@ export default function NewVerificationPage() {
                 if (value !== undefined && value !== null) payload.append(key, String(value))
             }
             for (const { file } of selectedFiles) payload.append("files", file)
-            await createVerificationRequest(payload)
+            const result = await createVerificationRequest(payload)
+            if (result.checkoutUrl) {
+                window.location.href = result.checkoutUrl
+                return
+            }
             router.push(`/dashboard`)
         } catch (error) {
             console.error("Submission failed", error)
@@ -369,9 +373,19 @@ export default function NewVerificationPage() {
                                     </div>
                                 </div>
                                 <p className="text-sm text-muted-foreground">
-                                    On submission your evidence package is locked and hashed. During the beta we will
-                                    contact you about payment after reviewing your submission — you will not be charged
-                                    automatically. If no decision is reached, you pay nothing.
+                                    {process.env.NEXT_PUBLIC_PAYMENTS_ENABLED === "1" ? (
+                                        <>
+                                            On submission your evidence package is locked and hashed, and you are
+                                            redirected to our secure checkout. The review starts after payment. If no
+                                            decision is reached, you receive a full refund.
+                                        </>
+                                    ) : (
+                                        <>
+                                            On submission your evidence package is locked and hashed. During the beta we
+                                            will contact you about payment after reviewing your submission — you will
+                                            not be charged automatically. If no decision is reached, you pay nothing.
+                                        </>
+                                    )}
                                 </p>
                             </div>
                         )}
