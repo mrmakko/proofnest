@@ -1588,6 +1588,33 @@ Consequences:
 
 ---
 
+## 33. Target Audiences (Founder Clarification, 2026-07-19)
+
+This section supersedes earlier audience ordering wherever they conflict. The primary audiences for ProofNest, in full:
+
+1. **Crypto auditors and compliance consultants** — white-label Evidence Packs and verifiable reports.
+2. **Small crypto exchanges and custodians** — proof of reserves, wallet control, and internal procedures.
+3. **RWA platforms and token issuers** — binding a token to the documents and state of a real-world asset.
+4. **Luxury-goods authentication services** — verifiable QR passports for watches, handbags, art, and collectibles.
+5. **Marketplaces** — verification of sellers, listings, origin, and production processes.
+6. **Legal and audit firms** — immutable document packages for due diligence and corporate procedures.
+7. **Certification and educational organizations** — verifiable diplomas, licenses, and certificates with revocation and expiry.
+8. **Insurance companies** — fixing inspection materials and the history of claim handling.
+9. **Manufacturers and exporters** — proof of origin, production, and quality control.
+10. **Corporate compliance teams** — rewrite-proof logs of decisions, policies, and reporting.
+
+### Launch priority
+
+**Crypto auditors → luxury authenticators → small exchanges/custodians → RWA platforms.**
+
+### Implications
+
+- The public site should speak first to professional evidence workflows (auditors, authenticators, custodians, compliance), with marketplaces as one vertical among several rather than the headline audience.
+- The seller-facing $49 flow remains as the self-serve entry point and demo of the machinery, but positioning copy leads with Evidence Packs, verifiable decisions, and anchored audit trails.
+- White-label and API packaging (Section 28 SaaS tiers) matter earlier than pure self-serve volume.
+
+---
+
 ## Appendix A — Example Claim Type
 
 ### Claim Type

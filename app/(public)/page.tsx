@@ -20,7 +20,7 @@ const structuredData = {
       url: "https://proofnest.org/",
       name: "Proofnest",
       description:
-        "Proofnest gives marketplace sellers and makers an independent, evidence-backed verification page they can attach to any listing — proof that the product, process, or account behind a sale is real.",
+        "Proofnest turns evidence into independently verifiable decisions: tamper-evident Evidence Packs, scoped review decisions, and public verification pages anchored via OpenTimestamps. Built for auditors, authenticators, custodians, and platforms.",
       publisher: { "@id": "https://proofnest.org/#organization" },
       inLanguage: "en",
     },
@@ -79,9 +79,9 @@ export default function LandingPage() {
               Build Trust.
             </h1>
             <p className="max-w-[42rem] leading-normal text-muted-foreground sm:text-xl sm:leading-8">
-              Buyers doubt everything they can&apos;t touch. Proofnest reviews your evidence and gives you an
-              independent verification page you can attach to any listing — proof that your product, your process,
-              and your shop are exactly what you say they are. Private documents stay private.
+              Proofnest turns evidence into decisions anyone can verify: tamper-evident Evidence Packs, scoped
+              review decisions with expiry and revocation, and public verification pages anchored to a blockchain
+              timestamp. Built for auditors, authenticators, custodians, and platforms — private documents stay private.
             </p>
             <div className="space-x-4">
               <Link href="/new">
@@ -103,33 +103,33 @@ export default function LandingPage() {
         <section id="features" className="container space-y-6 bg-slate-50 py-8 dark:bg-transparent md:py-12 lg:py-24 rounded-3xl my-8">
           <div className="mx-auto flex max-w-[58rem] flex-col items-center space-y-4 text-center">
             <h2 className="font-heading text-3xl leading-[1.1] sm:text-3xl md:text-6xl font-bold">
-              Prove What Buyers Can&apos;t See
+              Evidence That Survives Scrutiny
             </h2>
             <p className="max-w-[85%] leading-normal text-muted-foreground sm:text-lg sm:leading-7">
-              Proofnest is the neutral third party between you and a skeptical buyer: your claim is reviewed against
-              evidence, and the evidence is frozen in time.
+              Proofnest is the neutral layer between a claim and the people who must rely on it: evidence is frozen,
+              reviewed, and bound to a decision that can be checked without trusting us.
             </p>
           </div>
           <div className="mx-auto grid justify-center gap-4 sm:grid-cols-2 md:max-w-[64rem] md:grid-cols-3">
             <Card>
               <CardHeader>
                 <FileText className="h-10 w-10 mb-2 text-primary" />
-                <CardTitle>Listing Snapshot</CardTitle>
-                <CardDescription>Freeze what your listing said and showed on the day it was verified — so nobody can claim it promised something else.</CardDescription>
+                <CardTitle>Tamper-Evident Evidence Packs</CardTitle>
+                <CardDescription>Documents, snapshots, and files are hashed into a sealed manifest at submission. Any later change to any file is detectable by anyone.</CardDescription>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
                 <CheckCircle className="h-10 w-10 mb-2 text-primary" />
-                <CardTitle>Shop Ownership</CardTitle>
-                <CardDescription>Prove the shop, store, or social account behind a sale is really yours — without ever sharing login credentials.</CardDescription>
+                <CardTitle>Scoped, Revocable Decisions</CardTitle>
+                <CardDescription>Every review produces a decision with an explicit scope, policy version, validity period, and a lifecycle — expiry, revocation, supersession — with history preserved.</CardDescription>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
                 <ShieldCheck className="h-10 w-10 mb-2 text-primary" />
-                <CardTitle>&ldquo;Made by Me&rdquo; Proof</CardTitle>
-                <CardDescription>Show that you actually make what you sell — workshop photos, production video, and materials, reviewed and locked as evidence.</CardDescription>
+                <CardTitle>Publicly Anchored Verification</CardTitle>
+                <CardDescription>Decision hashes are batched into a Merkle tree and timestamped via OpenTimestamps. Each verification page carries an inclusion proof checkable in the browser.</CardDescription>
               </CardHeader>
             </Card>
           </div>
@@ -146,7 +146,8 @@ export default function LandingPage() {
                 Who is Proofnest for?
               </h2>
               <p className="max-w-[85%] leading-normal text-muted-foreground sm:text-lg sm:leading-7">
-                Built first for sellers whose word is their product — and for the platforms and agencies that back them.
+                Built for teams whose work is only as good as the evidence behind it — auditors, authenticators,
+                custodians, and the platforms they serve.
               </p>
             </div>
 
@@ -157,28 +158,28 @@ export default function LandingPage() {
                     <Users className="h-6 w-6" />
                   </div>
                   <div className="space-y-2">
-                    <CardTitle className="text-2xl">For sellers and makers</CardTitle>
+                    <CardTitle className="text-2xl">For crypto and compliance teams</CardTitle>
                     <CardDescription className="text-base leading-7">
-                      One verification page, attached to your listing, that answers the question every buyer silently
-                      asks: &ldquo;is this real?&rdquo;
+                      Verifiable reports and rewrite-proof evidence trails — the parts of an audit that clients and
+                      regulators can check for themselves.
                     </CardDescription>
                   </div>
                   <ul className="space-y-4 text-sm leading-6 sm:text-base">
                     <li>
-                      <span className="font-semibold">Handmade sellers and creators.</span>{" "}
-                      Prove your Etsy or craft-fair products are made by you, in your workshop — not resold from a factory catalog.
+                      <span className="font-semibold">Crypto auditors and compliance consultants.</span>{" "}
+                      Package findings as white-label Evidence Packs and publish reports clients can verify independently.
                     </li>
                     <li>
-                      <span className="font-semibold">High-value and collectible sellers.</span>{" "}
-                      Back an eBay collectible, a vintage find, or a branded item on Vinted or Depop with reviewed ownership and condition evidence.
+                      <span className="font-semibold">Exchanges and custodians.</span>{" "}
+                      Document reserves, wallet control, and internal procedures as reviewed, time-stamped evidence — not screenshots in a PDF.
                     </li>
                     <li>
-                      <span className="font-semibold">Sellers building a name across platforms.</span>{" "}
-                      Your verification is portable: the same page and QR code work on every marketplace, your own site, and social profiles.
+                      <span className="font-semibold">RWA platforms and token issuers.</span>{" "}
+                      Bind a token to the documents and current state of the real-world asset behind it, with expiry and revocation.
                     </li>
                     <li>
-                      <span className="font-semibold">Anyone tired of &ldquo;trust me&rdquo;.</span>{" "}
-                      Replace promises with a reviewed claim, frozen evidence, and a validity period a stranger can check in one click.
+                      <span className="font-semibold">Corporate compliance teams.</span>{" "}
+                      Keep decision logs, policies, and reporting in a form that cannot be quietly rewritten later.
                     </li>
                   </ul>
                 </CardHeader>
@@ -190,7 +191,7 @@ export default function LandingPage() {
                     <Store className="h-6 w-6" />
                   </div>
                   <div className="space-y-2">
-                    <CardTitle className="text-2xl">For platforms, agencies, and brands</CardTitle>
+                    <CardTitle className="text-2xl">For authenticators and platforms</CardTitle>
                     <CardDescription className="text-base leading-7">
                       A ready-made evidence-review layer: consistent decisions, public verification pages, and a full
                       audit trail — without building it in-house.
@@ -198,20 +199,20 @@ export default function LandingPage() {
                   </div>
                   <ul className="space-y-4 text-sm leading-6 sm:text-base">
                     <li>
-                      <span className="font-semibold">Specialist and handmade marketplaces.</span>{" "}
-                      Reduce seller fraud with evidence reviews tied to individual sellers and listings — beyond basic account checks.
+                      <span className="font-semibold">Luxury-goods authentication services.</span>{" "}
+                      Issue verifiable QR passports for watches, handbags, art, and collectibles — each tied to reviewed evidence and a revocable decision.
                     </li>
                     <li>
-                      <span className="font-semibold">Marketplace agencies.</span>{" "}
-                      Offer verification as part of onboarding the sellers you manage, with a consistent process across clients.
+                      <span className="font-semibold">Marketplaces.</span>{" "}
+                      Verify sellers, listings, origin, and production processes with evidence reviews that go beyond basic account checks.
                     </li>
                     <li>
-                      <span className="font-semibold">Brands with verified-seller programs.</span>{" "}
-                      Anchor your program in independently reviewed evidence for luxury goods, art, collectibles, and craft.
+                      <span className="font-semibold">Legal and audit firms.</span>{" "}
+                      Freeze due-diligence and corporate document packages into immutable, independently checkable Evidence Packs.
                     </li>
                     <li>
-                      <span className="font-semibold">Growing from here.</span>{" "}
-                      The same claim-and-evidence model extends to manufacturing, insurance evidence, and supply-chain validation as Proofnest evolves.
+                      <span className="font-semibold">Certifiers, insurers, manufacturers.</span>{" "}
+                      Diplomas and licenses with expiry and revocation, claim-inspection records, and proof of origin and quality control — all on the same claim-and-evidence model.
                     </li>
                   </ul>
                 </CardHeader>
@@ -219,7 +220,7 @@ export default function LandingPage() {
             </div>
 
             <p className="mx-auto mt-6 max-w-[58rem] text-center text-xs leading-5 text-muted-foreground">
-              Marketplace names are examples only. Proofnest is an independent service and is not affiliated with these platforms.
+              Proofnest is an independent service and is not affiliated with any marketplace, exchange, or platform mentioned in submitted claims.
             </p>
           </div>
         </section>
@@ -245,7 +246,7 @@ export default function LandingPage() {
             <div className="flex flex-col items-center text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white text-xl font-bold mb-4">3</div>
               <h3 className="text-xl font-bold mb-2">Share the Result</h3>
-              <p className="text-muted-foreground">Receive a public verification page and QR code you can attach to any listing or profile.</p>
+              <p className="text-muted-foreground">Receive a public verification page and QR code you can attach to a report, product, listing, or profile.</p>
             </div>
           </div>
           <div className="mt-12 flex justify-center">
