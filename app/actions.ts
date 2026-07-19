@@ -3,10 +3,15 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { buildEvidencePackManifest, sha256Hex } from "@/lib/evidence"
+import { evidenceTypeFromMime, saveEvidenceFile } from "@/lib/storage"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
 const MVP_POLICY_VERSION = "policy/v0-super-admin"
+
+const MAX_EVIDENCE_FILES = 10
+const MAX_FILE_BYTES = 25 * 1024 * 1024 // 25 MB per file
+const MAX_TOTAL_BYTES = 90 * 1024 * 1024 // 90 MB per submission
 
 const createCaseSchema = z.object({
     subjectType: z.enum(["person", "account", "object", "process"]),
@@ -46,11 +51,55 @@ const updateStatusSchema = z.object({
     newStatus: z.enum(caseStatuses),
 })
 
-export async function createVerificationRequest(input: CreateCaseInput) {
+export async function createVerificationRequest(input: CreateCaseInput | FormData) {
     const session = await auth()
     if (!session?.user?.id) throw new Error("Unauthorized")
 
-    const formData = createCaseSchema.parse(input)
+    let files: File[] = []
+    let rawInput: CreateCaseInput
+    if (input instanceof FormData) {
+        rawInput = {
+            subjectType: String(input.get("subjectType") ?? ""),
+            subjectLabel: String(input.get("subjectLabel") ?? ""),
+            scope: String(input.get("scope") ?? ""),
+            resourceUrl: String(input.get("resourceUrl") ?? ""),
+            claimType: String(input.get("claimType") ?? ""),
+            claimStatement: String(input.get("claimStatement") ?? ""),
+            evidenceUrl: String(input.get("evidenceUrl") ?? ""),
+        } as CreateCaseInput
+        files = input.getAll("files").filter((f): f is File => f instanceof File && f.size > 0)
+    } else {
+        rawInput = input
+    }
+
+    if (files.length > MAX_EVIDENCE_FILES) {
+        throw new Error(`At most ${MAX_EVIDENCE_FILES} evidence files per submission`)
+    }
+    const totalBytes = files.reduce((sum, f) => sum + f.size, 0)
+    if (totalBytes > MAX_TOTAL_BYTES) {
+        throw new Error("Evidence files exceed the total size limit")
+    }
+    for (const file of files) {
+        if (file.size > MAX_FILE_BYTES) {
+            throw new Error(`File "${file.name}" exceeds the 25 MB limit`)
+        }
+    }
+
+    // Hash file contents before opening the transaction: these are the true
+    // content hashes that go into the Evidence Pack manifest.
+    const uploads = await Promise.all(
+        files.map(async (file) => {
+            const data = Buffer.from(await file.arrayBuffer())
+            return {
+                file,
+                data,
+                sha256: sha256Hex(data),
+                type: evidenceTypeFromMime(file.type || "application/octet-stream"),
+            }
+        }),
+    )
+
+    const formData = createCaseSchema.parse(rawInput)
 
     const verificationCase = await prisma.$transaction(async (tx) => {
         const subject = await tx.subject.create({
@@ -113,6 +162,37 @@ export async function createVerificationRequest(input: CreateCaseInput) {
         })
 
         const evidenceItems = []
+        const manifestSources: string[] = []
+
+        for (const upload of uploads) {
+            const item = await tx.evidenceItem.create({
+                data: {
+                    evidencePackId: evidencePack.id,
+                    type: upload.type,
+                    sha256: upload.sha256,
+                    sizeBytes: upload.data.byteLength,
+                    metadataJson: JSON.stringify({
+                        source: "user_upload",
+                        fileName: upload.file.name,
+                        mimeType: upload.file.type || "application/octet-stream",
+                    }),
+                },
+            })
+            const { storageUrl } = await saveEvidenceFile(
+                evidencePack.id,
+                item.id,
+                upload.file.name,
+                upload.data,
+            )
+            const updated = await tx.evidenceItem.update({
+                where: { id: item.id },
+                data: { storageUrl },
+            })
+            evidenceItems.push(updated)
+            // Manifest is public-facing: reference the upload by name, never by storage path.
+            manifestSources.push(`upload:${upload.file.name}`)
+        }
+
         if (formData.evidenceUrl) {
             const item = await tx.evidenceItem.create({
                 data: {
@@ -120,12 +200,13 @@ export async function createVerificationRequest(input: CreateCaseInput) {
                     type: "archive",
                     storageUrl: formData.evidenceUrl,
                     // Hash of the reference, not of remote content: proves which link
-                    // was submitted, until file uploads bring true content hashes.
+                    // was submitted. Uploaded files above carry true content hashes.
                     sha256: sha256Hex(`url:${formData.evidenceUrl}`),
                     metadataJson: JSON.stringify({ source: "user_provided_url" }),
                 },
             })
             evidenceItems.push(item)
+            manifestSources.push(formData.evidenceUrl)
         }
 
         const { manifestJson, packHash } = buildEvidencePackManifest({
@@ -133,12 +214,12 @@ export async function createVerificationRequest(input: CreateCaseInput) {
             claimStatement: claim.statement,
             resourceSnapshotId: snapshotId,
             resourceSnapshotContentHash: null,
-            items: evidenceItems.map((item) => ({
+            items: evidenceItems.map((item, index) => ({
                 id: item.id,
                 type: item.type,
                 sha256: item.sha256,
                 sizeBytes: item.sizeBytes,
-                source: item.storageUrl,
+                source: manifestSources[index] ?? null,
             })),
             policyVersion: MVP_POLICY_VERSION,
             submissionCutoff: new Date(),

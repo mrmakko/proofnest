@@ -15,6 +15,11 @@ export default async function QueuePage() {
                 include: {
                     subject: true
                 }
+            },
+            evidencePack: {
+                include: {
+                    items: true
+                }
             }
         },
         orderBy: {
@@ -36,6 +41,7 @@ export default async function QueuePage() {
                             <TableHead>Subject</TableHead>
                             <TableHead>Claim</TableHead>
                             <TableHead>Status</TableHead>
+                            <TableHead>Evidence</TableHead>
                             <TableHead>SLA</TableHead>
                             <TableHead className="text-right">Action</TableHead>
                         </TableRow>
@@ -43,7 +49,7 @@ export default async function QueuePage() {
                     <TableBody>
                         {cases.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                                     No cases in queue.
                                 </TableCell>
                             </TableRow>

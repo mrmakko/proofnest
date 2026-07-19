@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -12,7 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { CheckCircle2, ChevronRight, Upload, Globe, User } from "lucide-react"
+import { CheckCircle2, ChevronRight, Upload, Globe, User, FileText, X } from "lucide-react"
 
 // Form Schema
 const formSchema = z.object({
@@ -40,10 +40,63 @@ type FormData = z.infer<typeof formSchema>
 import { createVerificationRequest } from "@/app/actions"
 import { useRouter } from "next/navigation"
 
+const MAX_EVIDENCE_FILES = 10
+const MAX_FILE_BYTES = 25 * 1024 * 1024
+
+type SelectedFile = {
+    file: File
+    sha256: string | null // null while hashing
+}
+
+async function sha256HexBrowser(file: File): Promise<string> {
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer())
+    return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+}
+
+function formatBytes(bytes: number): string {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} KB`
+    return `${bytes} B`
+}
+
 export default function NewVerificationPage() {
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([])
+    const [fileError, setFileError] = useState<string | null>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null)
     const router = useRouter()
+
+    const addFiles = (incoming: FileList | null) => {
+        if (!incoming) return
+        setFileError(null)
+        const next = [...selectedFiles]
+        for (const file of Array.from(incoming)) {
+            if (next.length >= MAX_EVIDENCE_FILES) {
+                setFileError(`At most ${MAX_EVIDENCE_FILES} files per submission.`)
+                break
+            }
+            if (file.size > MAX_FILE_BYTES) {
+                setFileError(`"${file.name}" is over the 25 MB per-file limit.`)
+                continue
+            }
+            if (next.some((f) => f.file.name === file.name && f.file.size === file.size)) continue
+            next.push({ file, sha256: null })
+            sha256HexBrowser(file).then((hash) => {
+                setSelectedFiles((current) =>
+                    current.map((f) => (f.file === file ? { ...f, sha256: hash } : f)),
+                )
+            })
+        }
+        setSelectedFiles(next)
+    }
+
+    const removeFile = (target: File) => {
+        setSelectedFiles((current) => current.filter((f) => f.file !== target))
+        setFileError(null)
+    }
 
     // ... form setup
     const form = useForm<FormData>({
@@ -78,10 +131,13 @@ export default function NewVerificationPage() {
     const onSubmit = async (data: FormData) => {
         setIsSubmitting(true)
         try {
-            await createVerificationRequest(data)
-            // Redirect to case status page (we need to implement this page next)
-            router.push(`/dashboard`) // Temporary redirect to dashboard until case view exists
-            // In real flow: router.push(`/cases/${result.caseId}`)
+            const payload = new window.FormData()
+            for (const [key, value] of Object.entries(data)) {
+                if (value !== undefined && value !== null) payload.append(key, String(value))
+            }
+            for (const { file } of selectedFiles) payload.append("files", file)
+            await createVerificationRequest(payload)
+            router.push(`/dashboard`)
         } catch (error) {
             console.error("Submission failed", error)
             alert("Something went wrong. Check console.")
@@ -228,16 +284,65 @@ export default function NewVerificationPage() {
                         {/* Step 4 */}
                         {step === 4 && (
                             <div className="space-y-4">
-                                <div className="border-2 border-dashed rounded-lg p-12 text-center">
+                                <div className="border-2 border-dashed rounded-lg p-8 text-center">
                                     <Upload className="mx-auto h-12 w-12 text-muted-foreground" />
-                                    <h3 className="mt-2 text-sm font-semibold text-foreground">Upload Evidence Pack</h3>
-                                    <p className="mt-1 text-sm text-muted-foreground">Drag and drop screenshots, photos, or documents.</p>
-                                    <Button variant="secondary" className="mt-4" type="button">Select Files</Button>
+                                    <h3 className="mt-2 text-sm font-semibold text-foreground">Upload Evidence Files</h3>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Screenshots, photos, or documents. Up to {MAX_EVIDENCE_FILES} files, 25 MB each.
+                                        Each file is fingerprinted with SHA-256 and locked on submission.
+                                    </p>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        multiple
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            addFiles(e.target.files)
+                                            e.target.value = ""
+                                        }}
+                                    />
+                                    <Button
+                                        variant="secondary"
+                                        className="mt-4"
+                                        type="button"
+                                        onClick={() => fileInputRef.current?.click()}
+                                    >
+                                        Select Files
+                                    </Button>
                                     <div className="mt-4">
                                         <Label className="text-left mb-2 block">Or provide a secure download link (GDrive/Dropbox)</Label>
                                         <Input {...form.register("evidenceUrl")} placeholder="https://drive.google.com/..." />
                                     </div>
                                 </div>
+
+                                {fileError && <p className="text-red-500 text-sm">{fileError}</p>}
+
+                                {selectedFiles.length > 0 && (
+                                    <ul className="space-y-2">
+                                        {selectedFiles.map(({ file, sha256 }) => (
+                                            <li key={`${file.name}-${file.size}`} className="flex items-start gap-3 rounded-md border p-3 text-sm">
+                                                <FileText className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="font-medium truncate">{file.name}</span>
+                                                        <span className="text-muted-foreground shrink-0">{formatBytes(file.size)}</span>
+                                                    </div>
+                                                    <p className="font-mono text-xs text-muted-foreground break-all">
+                                                        {sha256 ? `sha256: ${sha256}` : "Computing SHA-256…"}
+                                                    </p>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeFile(file)}
+                                                    className="text-muted-foreground hover:text-foreground shrink-0"
+                                                    aria-label={`Remove ${file.name}`}
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </div>
                         )}
 
@@ -252,6 +357,10 @@ export default function NewVerificationPage() {
                                     <div className="flex justify-between">
                                         <span className="font-semibold">Type:</span>
                                         <span>{form.getValues("claimType")}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="font-semibold">Evidence files:</span>
+                                        <span>{selectedFiles.length > 0 ? `${selectedFiles.length} file(s), hashed` : "None (link only)"}</span>
                                     </div>
                                     <Separator />
                                     <div className="flex justify-between text-lg font-bold">

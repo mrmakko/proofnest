@@ -18,8 +18,26 @@ import { TableRow, TableCell } from "@/components/ui/table"
 import type { Prisma } from "@prisma/client"
 
 type AdminCase = Prisma.VerificationCaseGetPayload<{
-    include: { claim: { include: { subject: true } } }
+    include: {
+        claim: { include: { subject: true } }
+        evidencePack: { include: { items: true } }
+    }
 }>
+
+function evidenceItemLink(item: AdminCase["evidencePack"]["items"][number]) {
+    if (!item.storageUrl) return null
+    // Uploaded files stream through the private API route; URL evidence links out directly.
+    return item.storageUrl.startsWith("file:") ? `/api/evidence/${item.id}` : item.storageUrl
+}
+
+function evidenceItemLabel(item: AdminCase["evidencePack"]["items"][number], index: number) {
+    try {
+        const metadata = item.metadataJson ? JSON.parse(item.metadataJson) : {}
+        if (metadata.fileName) return metadata.fileName as string
+        if (metadata.source === "user_provided_url") return "Evidence link"
+    } catch { /* fall through */ }
+    return `Item ${index + 1}`
+}
 
 export function AdminCaseRow({ caseData }: { caseData: AdminCase }) {
     const [isUpdating, setIsUpdating] = useState(false)
@@ -51,6 +69,32 @@ export function AdminCaseRow({ caseData }: { caseData: AdminCase }) {
             </TableCell>
             <TableCell>
                 <Badge variant="outline">{caseData.status}</Badge>
+            </TableCell>
+            <TableCell className="max-w-[220px]">
+                {caseData.evidencePack.items.length === 0 ? (
+                    <span className="text-xs text-muted-foreground">None</span>
+                ) : (
+                    <div className="flex flex-col gap-0.5">
+                        {caseData.evidencePack.items.map((item, index) => {
+                            const href = evidenceItemLink(item)
+                            const label = evidenceItemLabel(item, index)
+                            return href ? (
+                                <a
+                                    key={item.id}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-primary hover:underline truncate"
+                                    title={item.sha256 ? `sha256: ${item.sha256}` : undefined}
+                                >
+                                    {label}
+                                </a>
+                            ) : (
+                                <span key={item.id} className="text-xs text-muted-foreground truncate">{label}</span>
+                            )
+                        })}
+                    </div>
+                )}
             </TableCell>
             <TableCell>
                 {/* SLA Mock */}

@@ -41,6 +41,9 @@ yarn-error.log*
 *.db
 *.db-journal
 
+# local evidence file storage
+/storage/
+
 # vercel
 .vercel
 
